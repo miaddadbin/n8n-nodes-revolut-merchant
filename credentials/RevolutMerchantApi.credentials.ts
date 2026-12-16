@@ -15,7 +15,7 @@ export class RevolutMerchantApi implements ICredentialType {
 
 	icon: Icon = { light: 'file:../icons/revolut.svg', dark: 'file:../icons/revolut.dark.svg' };
 
-	documentationUrl = 'https://github.com/miad-dadbin/n8n-nodes-revolut-merchant#credentials';
+	documentationUrl = 'https://github.com/miaddadbin/n8n-nodes-revolut-merchant#credentials';
 
 	properties: INodeProperties[] = [
 		{

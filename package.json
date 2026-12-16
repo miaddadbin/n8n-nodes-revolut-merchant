@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"description": "n8n community nodes for the Revolut Merchant API",
 	"license": "MIT",
-	"homepage": "https://github.com/miad-dadbin/n8n-nodes-revolut-merchant#readme",
+	"homepage": "https://github.com/miaddadbin/n8n-nodes-revolut-merchant#readme",
 	"keywords": [
 		"n8n-community-node-package",
 		"n8n",
@@ -17,7 +17,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/miad-dadbin/n8n-nodes-revolut-merchant.git"
+		"url": "git+https://github.com/miaddadbin/n8n-nodes-revolut-merchant.git"
 	},
 	"scripts": {
 		"build": "n8n-node build",

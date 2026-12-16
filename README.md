@@ -155,7 +155,7 @@ npm run dev -- --external-n8n
 
 Verified community nodes must be published by GitHub Actions with npm provenance. The workflow is [`.github/workflows/publish.yml`](.github/workflows/publish.yml).
 
-1. Push this repository to public GitHub, and keep `repository.url` in `package.json` equal to that GitHub URL. The URL in this package is `https://github.com/miad-dadbin/n8n-nodes-revolut-merchant.git`. Change it before the first publish if the GitHub owner or name differs.
+1. Push this repository to public GitHub, and keep `repository.url` in `package.json` equal to that GitHub URL. The URL in this package is `https://github.com/miaddadbin/n8n-nodes-revolut-merchant.git`. Change it before the first publish if the GitHub owner or name differs.
 2. On npm, open the package settings and add a trusted publisher: GitHub Actions, the repository owner, the repository name, and workflow filename `publish.yml`. Leave the environment empty unless you use GitHub Environments. Do not create a long-lived `NPM_TOKEN` unless trusted publishing is unavailable.
 3. Run `npm run release`. It lints, builds, bumps the version, tags `*.*.*`, and pushes. The tag runs the publish workflow.
 4. Submit the published npm package in the [n8n Creator Portal](https://docs.n8n.io/connect/create-nodes/deploy-your-node/submit-community-nodes).
