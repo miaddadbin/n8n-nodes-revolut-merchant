@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-revolut-merchant.revolutMerchantTrigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Finance & Accounting"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/miad-dadbin/n8n-nodes-revolut-merchant#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://developer.revolut.com/docs/api/merchant"
+			}
+		]
+	}
+}

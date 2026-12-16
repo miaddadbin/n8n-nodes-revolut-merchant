@@ -1,0 +1,61 @@
+{
+	"name": "Revolut order completed",
+	"nodes": [
+		{
+			"parameters": {
+				"content": "## Revolut order paid\n\n1. Add the Revolut Merchant API credential to both nodes. Use the secret key (`sk_`), and match Production or Sandbox.\n2. Activate the workflow on a public HTTPS URL. The trigger registers `ORDER_COMPLETED` and checks `Revolut-Signature`.\n3. Get Order reads `order_id` from the webhook. Simplify is on, so the next node can use `$json.email`, `$json.amount`, `$json.fee`, `$json.net`, `$json.merchantOrderExtRef`, `$json.cardBrand`, `$json.cardLast4`, `$json.cardCountry`, and `$json.riskLevel`.\n\nAmounts stay in minor currency units. 7034 EUR is 70.34 EUR.",
+				"height": 320,
+				"width": 460
+			},
+			"id": "c1a0e6b2-7d44-4a1e-9c31-0b5e8f2a1001",
+			"name": "Note",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-40, 80]
+		},
+		{
+			"parameters": {
+				"events": ["ORDER_COMPLETED"]
+			},
+			"id": "c1a0e6b2-7d44-4a1e-9c31-0b5e8f2a1002",
+			"name": "Revolut Merchant Trigger",
+			"type": "n8n-nodes-revolut-merchant.revolutMerchantTrigger",
+			"typeVersion": 1,
+			"position": [480, 300]
+		},
+		{
+			"parameters": {
+				"resource": "order",
+				"operation": "get",
+				"orderId": {
+					"__rl": true,
+					"mode": "id",
+					"value": "={{ $json.order_id }}"
+				},
+				"simplify": true
+			},
+			"id": "c1a0e6b2-7d44-4a1e-9c31-0b5e8f2a1003",
+			"name": "Revolut Merchant",
+			"type": "n8n-nodes-revolut-merchant.revolutMerchant",
+			"typeVersion": 1,
+			"position": [760, 300]
+		}
+	],
+	"connections": {
+		"Revolut Merchant Trigger": {
+			"main": [
+				[
+					{
+						"node": "Revolut Merchant",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"pinData": {},
+	"meta": {
+		"templateCredsSetupCompleted": false
+	}
+}
