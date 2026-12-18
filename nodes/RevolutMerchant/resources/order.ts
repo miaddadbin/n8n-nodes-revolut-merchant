@@ -1,4 +1,4 @@
-import type { INodeProperties } from 'n8n-workflow';
+import type { IHttpRequestMethods, INodeProperties } from 'n8n-workflow';
 
 import {
 	amountNotice,
@@ -17,6 +17,23 @@ import { prepareOrderListRequest } from '../requestHelpers';
 import { simplifyOrderResponse } from '../simplifyOrder';
 
 const showOrder = { resource: ['order'] };
+
+function orderIdParameter(
+	operation: string,
+	method: IHttpRequestMethods,
+	url: string,
+): INodeProperties {
+	return resourceIdParameter({
+		displayName: 'Order ID',
+		name: 'orderId',
+		searchListMethod: 'searchOrders',
+		placeholder: 'Select an order...',
+		description: locatorHint,
+		show: { resource: ['order'], operation: [operation] },
+		method,
+		url,
+	});
+}
 
 const captureModeOptions = [
 	{
@@ -101,7 +118,10 @@ function customerFields(): INodeProperties[] {
 	];
 }
 
-function sharedOrderFields(includeLocation: boolean, includeAuthorisation: boolean): INodeProperties[] {
+function sharedOrderFields(
+	includeLocation: boolean,
+	includeAuthorisation: boolean,
+): INodeProperties[] {
 	const fields: INodeProperties[] = [
 		{
 			displayName: 'Cancel Authorised After',
@@ -150,7 +170,8 @@ function sharedOrderFields(includeLocation: boolean, includeAuthorisation: boole
 			name: 'merchantOrderReference',
 			type: 'string',
 			default: '',
-			description: 'Your invoice or order reference, returned as merchant_order_ext_ref on webhooks',
+			description:
+				'Your invoice or order reference, returned as merchant_order_ext_ref on webhooks',
 		},
 		metadataField,
 		{
@@ -236,10 +257,6 @@ export const orderDescription: INodeProperties[] = [
 				action: 'Cancel an order',
 				description: 'Cancel a pending or authorised order',
 				routing: {
-					request: {
-						method: 'POST',
-						url: '=/api/orders/{{ toPathSegment($parameter.orderId) }}/cancel',
-					},
 					output: { postReceive: [simplifyOrderResponse] },
 				},
 			},
@@ -249,10 +266,6 @@ export const orderDescription: INodeProperties[] = [
 				action: 'Capture an order',
 				description: 'Capture an authorised order',
 				routing: {
-					request: {
-						method: 'POST',
-						url: '=/api/orders/{{ toPathSegment($parameter.orderId) }}/capture',
-					},
 					send: { preSend: [buildCaptureOrderBody] },
 					output: { postReceive: [simplifyOrderResponse] },
 				},
@@ -274,10 +287,6 @@ export const orderDescription: INodeProperties[] = [
 				action: 'Get an order',
 				description: 'Get one order, including payments, fees, and card details',
 				routing: {
-					request: {
-						method: 'GET',
-						url: '=/api/orders/{{ toPathSegment($parameter.orderId) }}',
-					},
 					output: { postReceive: [simplifyOrderResponse] },
 				},
 			},
@@ -303,10 +312,6 @@ export const orderDescription: INodeProperties[] = [
 				action: 'Refund an order',
 				description: 'Refund a completed order',
 				routing: {
-					request: {
-						method: 'POST',
-						url: '=/api/orders/{{ toPathSegment($parameter.orderId) }}/refund',
-					},
 					send: { preSend: [buildRefundOrderBody] },
 					output: { postReceive: [simplifyOrderResponse] },
 				},
@@ -317,10 +322,6 @@ export const orderDescription: INodeProperties[] = [
 				action: 'Update an order',
 				description: 'Update an order',
 				routing: {
-					request: {
-						method: 'PATCH',
-						url: '=/api/orders/{{ toPathSegment($parameter.orderId) }}',
-					},
 					send: { preSend: [buildUpdateOrderBody] },
 					output: { postReceive: [simplifyOrderResponse] },
 				},
@@ -328,14 +329,11 @@ export const orderDescription: INodeProperties[] = [
 		],
 		default: 'get',
 	},
-	resourceIdParameter({
-		displayName: 'Order ID',
-		name: 'orderId',
-		searchListMethod: 'searchOrders',
-		placeholder: 'Select an order...',
-		description: locatorHint,
-		show: { resource: ['order'], operation: ['cancel', 'capture', 'get', 'refund', 'update'] },
-	}),
+	orderIdParameter('cancel', 'POST', '=/api/orders/{{ toPathSegment($value) }}/cancel'),
+	orderIdParameter('capture', 'POST', '=/api/orders/{{ toPathSegment($value) }}/capture'),
+	orderIdParameter('get', 'GET', '=/api/orders/{{ toPathSegment($value) }}'),
+	orderIdParameter('refund', 'POST', '=/api/orders/{{ toPathSegment($value) }}/refund'),
+	orderIdParameter('update', 'PATCH', '=/api/orders/{{ toPathSegment($value) }}'),
 	{
 		displayName: 'Amount',
 		name: 'amount',
@@ -353,8 +351,7 @@ export const orderDescription: INodeProperties[] = [
 		required: true,
 		default: '',
 		placeholder: 'e.g. EUR',
-		description:
-			'ISO 4217 currency code. A refund must use the currency of the original order.',
+		description: 'ISO 4217 currency code. A refund must use the currency of the original order.',
 		displayOptions: { show: { resource: ['order'], operation: ['create', 'refund'] } },
 	},
 	{
@@ -377,7 +374,10 @@ export const orderDescription: INodeProperties[] = [
 		default: 50,
 		description: 'Max number of results to return',
 		displayOptions: { show: { resource: ['order'], operation: ['getAll'], returnAll: [false] } },
-		routing: { send: { type: 'query', property: 'limit' }, output: { maxResults: '={{ $value }}' } },
+		routing: {
+			send: { type: 'query', property: 'limit' },
+			output: { maxResults: '={{ $value }}' },
+		},
 	},
 	{
 		displayName: 'Simplify',
@@ -508,7 +508,8 @@ export const orderDescription: INodeProperties[] = [
 			},
 			{
 				...lineItemsField,
-				description: 'JSON array of line items. These replace the line items already stored on the order.',
+				description:
+					'JSON array of line items. These replace the line items already stored on the order.',
 			},
 		],
 	},

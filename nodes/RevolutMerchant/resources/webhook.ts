@@ -1,4 +1,4 @@
-import type { INodeProperties } from 'n8n-workflow';
+import type { IHttpRequestMethods, INodeProperties } from 'n8n-workflow';
 
 import { webhookEventOptions } from '../../shared/events';
 import { locatorHint, resourceIdParameter } from '../descriptions';
@@ -10,6 +10,23 @@ import {
 } from '../requestHelpers';
 
 const showWebhook = { resource: ['webhook'] };
+
+function webhookIdParameter(
+	operation: string,
+	method: IHttpRequestMethods,
+	url: string,
+): INodeProperties {
+	return resourceIdParameter({
+		displayName: 'Webhook ID',
+		name: 'webhookId',
+		searchListMethod: 'searchWebhooks',
+		placeholder: 'Select a webhook...',
+		description: locatorHint,
+		show: { resource: ['webhook'], operation: [operation] },
+		method,
+		url,
+	});
+}
 
 export const webhookDescription: INodeProperties[] = [
 	{
@@ -43,10 +60,6 @@ export const webhookDescription: INodeProperties[] = [
 				action: 'Delete a webhook',
 				description: 'Delete a webhook',
 				routing: {
-					request: {
-						method: 'DELETE',
-						url: '=/api/webhooks/{{ toPathSegment($parameter.webhookId) }}',
-					},
 					send: { preSend: [prepareWebhookRequest] },
 					output: { postReceive: [returnDeleted] },
 				},
@@ -57,10 +70,6 @@ export const webhookDescription: INodeProperties[] = [
 				action: 'Get a webhook',
 				description: 'Get a webhook, including its signing secret',
 				routing: {
-					request: {
-						method: 'GET',
-						url: '=/api/webhooks/{{ toPathSegment($parameter.webhookId) }}',
-					},
 					send: { preSend: [prepareWebhookRequest] },
 				},
 			},
@@ -83,10 +92,6 @@ export const webhookDescription: INodeProperties[] = [
 				action: 'Rotate a signing secret',
 				description: 'Rotate the signing secret for a webhook',
 				routing: {
-					request: {
-						method: 'POST',
-						url: '=/api/webhooks/{{ toPathSegment($parameter.webhookId) }}/rotate-signing-secret',
-					},
 					send: { preSend: [buildRotateSecretBody] },
 				},
 			},
@@ -96,27 +101,20 @@ export const webhookDescription: INodeProperties[] = [
 				action: 'Update a webhook',
 				description: 'Update a webhook URL or its events',
 				routing: {
-					request: {
-						method: 'PATCH',
-						url: '=/api/webhooks/{{ toPathSegment($parameter.webhookId) }}',
-					},
 					send: { preSend: [buildUpdateWebhookBody] },
 				},
 			},
 		],
 		default: 'get',
 	},
-	resourceIdParameter({
-		displayName: 'Webhook ID',
-		name: 'webhookId',
-		searchListMethod: 'searchWebhooks',
-		placeholder: 'Select a webhook...',
-		description: locatorHint,
-		show: {
-			resource: ['webhook'],
-			operation: ['delete', 'get', 'rotateSecret', 'update'],
-		},
-	}),
+	webhookIdParameter('delete', 'DELETE', '=/api/webhooks/{{ toPathSegment($value) }}'),
+	webhookIdParameter('get', 'GET', '=/api/webhooks/{{ toPathSegment($value) }}'),
+	webhookIdParameter(
+		'rotateSecret',
+		'POST',
+		'=/api/webhooks/{{ toPathSegment($value) }}/rotate-signing-secret',
+	),
+	webhookIdParameter('update', 'PATCH', '=/api/webhooks/{{ toPathSegment($value) }}'),
 	{
 		displayName: 'URL',
 		name: 'url',
