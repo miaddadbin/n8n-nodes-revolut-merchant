@@ -1,4 +1,4 @@
-import type { INodeProperties } from 'n8n-workflow';
+import type { IHttpRequestMethods, INodeProperties } from 'n8n-workflow';
 
 const expressionsDocsUrl = 'https://docs.n8n.io/code/expressions/';
 
@@ -9,6 +9,8 @@ export function resourceIdParameter(options: {
 	placeholder: string;
 	description: string;
 	show: Record<string, string[]>;
+	method: IHttpRequestMethods;
+	url: string;
 }): INodeProperties {
 	return {
 		displayName: options.displayName,
@@ -18,6 +20,16 @@ export function resourceIdParameter(options: {
 		required: true,
 		description: options.description,
 		displayOptions: { show: options.show },
+		// RoutingNode evaluates an operation option with `$value` set to the
+		// operation name, then evaluates every routing URL again with `$parameter`
+		// cleared while it checks the base URL. The ID has to be read here, where
+		// `$value` is the extracted locator value for both list and id modes.
+		routing: {
+			request: {
+				method: options.method,
+				url: options.url,
+			},
+		},
 		modes: [
 			{
 				displayName: 'From List',

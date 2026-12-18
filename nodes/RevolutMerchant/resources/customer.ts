@@ -1,4 +1,4 @@
-import type { INodeProperties } from 'n8n-workflow';
+import type { IHttpRequestMethods, INodeProperties } from 'n8n-workflow';
 
 import { locatorHint, resourceIdParameter } from '../descriptions';
 import {
@@ -10,6 +10,23 @@ import {
 } from '../requestHelpers';
 
 const showCustomer = { resource: ['customer'] };
+
+function customerIdParameter(
+	operation: string,
+	method: IHttpRequestMethods,
+	url: string,
+): INodeProperties {
+	return resourceIdParameter({
+		displayName: 'Customer ID',
+		name: 'customerId',
+		searchListMethod: 'searchCustomers',
+		placeholder: 'Select a customer...',
+		description: locatorHint,
+		show: { resource: ['customer'], operation: [operation] },
+		method,
+		url,
+	});
+}
 
 const customerListPagination = {
 	type: 'generic' as const,
@@ -47,10 +64,6 @@ export const customerDescription: INodeProperties[] = [
 				action: 'Delete a customer',
 				description: 'Delete a customer profile',
 				routing: {
-					request: {
-						method: 'DELETE',
-						url: '=/api/customers/{{ toPathSegment($parameter.customerId) }}',
-					},
 					send: { preSend: [prepareCustomerRequest] },
 					output: { postReceive: [returnDeleted] },
 				},
@@ -61,10 +74,6 @@ export const customerDescription: INodeProperties[] = [
 				action: 'Get a customer',
 				description: 'Get a customer profile',
 				routing: {
-					request: {
-						method: 'GET',
-						url: '=/api/customers/{{ toPathSegment($parameter.customerId) }}',
-					},
 					send: { preSend: [prepareCustomerRequest] },
 				},
 			},
@@ -87,24 +96,15 @@ export const customerDescription: INodeProperties[] = [
 				action: 'Update a customer',
 				description: 'Update a customer profile',
 				routing: {
-					request: {
-						method: 'PATCH',
-						url: '=/api/customers/{{ toPathSegment($parameter.customerId) }}',
-					},
 					send: { preSend: [buildUpdateCustomerBody] },
 				},
 			},
 		],
 		default: 'get',
 	},
-	resourceIdParameter({
-		displayName: 'Customer ID',
-		name: 'customerId',
-		searchListMethod: 'searchCustomers',
-		placeholder: 'Select a customer...',
-		description: locatorHint,
-		show: { resource: ['customer'], operation: ['delete', 'get', 'update'] },
-	}),
+	customerIdParameter('delete', 'DELETE', '=/api/customers/{{ toPathSegment($value) }}'),
+	customerIdParameter('get', 'GET', '=/api/customers/{{ toPathSegment($value) }}'),
+	customerIdParameter('update', 'PATCH', '=/api/customers/{{ toPathSegment($value) }}'),
 	{
 		displayName: 'Email',
 		name: 'email',
@@ -137,7 +137,10 @@ export const customerDescription: INodeProperties[] = [
 		displayOptions: {
 			show: { resource: ['customer'], operation: ['getAll'], returnAll: [false] },
 		},
-		routing: { send: { type: 'query', property: 'limit' }, output: { maxResults: '={{ $value }}' } },
+		routing: {
+			send: { type: 'query', property: 'limit' },
+			output: { maxResults: '={{ $value }}' },
+		},
 	},
 	{
 		displayName: 'Filters',
